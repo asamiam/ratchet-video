@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"items","type":"string","label":"Items, separated by |","default":"EXERCISE|STATS|EAT CLEAN|MINDFULNESS|FRIENDS"},{"id":"cues","type":"string","label":"Seconds each item becomes active (comma-separated; missing ones follow 1s apart)","default":"0.6,1.6,2.6,3.6,4.6"},{"id":"title","type":"string","label":"Small kicker above the list (empty = none)","default":""},{"id":"theme","type":"string","label":"dark | light (window layout background)","default":"dark"},{"id":"y","type":"number","label":"List centre y (0 = layout default)","default":0}]'>
+<head>
+  <meta charset="UTF-8" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="brand.css" />
+  <style>#panel { position: absolute; transform: translate(-50%, -50%); padding: 30px 34px; }
+    #kicker { color: var(--accent); font-size: 34px; margin: 0 0 14px 10px; }
+    #list { position: relative; }
+    #hl { position: absolute; left: 0; right: 0; top: 0; border: 3px solid var(--highlight); border-radius: 20px;
+      background: rgb(from var(--highlight) r g b / .14); box-shadow: 0 0 28px rgb(from var(--highlight) r g b / .35); opacity: 0; }
+    .row { position: relative; display: flex; align-items: center; padding: 0 22px; }
+    .chip { flex: none; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .7); color: var(--text);
+      display: flex; align-items: center; justify-content: center; font-size: 30px; }
+    .txt { flex: 1; min-width: 0; overflow: hidden; color: var(--text); text-transform: uppercase; white-space: nowrap; margin-left: 28px; }
+    .chk { flex: none; width: 46px; height: 46px; opacity: 0; }
+    .chk path { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+    .light #panel.glass { background: linear-gradient(160deg, rgba(255, 255, 255, .96), rgb(from var(--paper) r g b / .96));
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .6) inset, 0 18px 50px rgb(from var(--bg) r g b / .18), 0 0 40px var(--accent-soft); }
+    .light .txt { color: var(--bg); } .light .chip { color: var(--bg); border-color: rgb(from var(--bg) r g b / .55); }
+    .light #kicker { color: var(--accent-light); } .light .chk path { stroke: var(--accent-light); }
+    .light #hl { background: rgb(from var(--highlight) r g b / .16); box-shadow: 0 0 24px rgb(from var(--highlight) r g b / .3); }</style>
+</head>
+<body>
+  <div id="root" data-composition-id="steps" data-start="0" data-duration="3" data-width="1920" data-height="1080">
+    <div id="scene" class="clip" data-start="0" data-duration="3"><div id="panel" class="glass"><div id="kicker" class="demi"></div><div id="list"><div id="hl"></div></div></div></div>
+  </div>
+  <script>
+    // Checklist that lights up item by item on the speaker's cues: one highlight bar travels row to row,
+    // done rows keep an accent check. Mobile: stays inside y 160-1040, x 70-920 (above the person, left of the app rail).
+    const v = window.__hyperframes.getVariables(), root = document.getElementById("root");
+    const W = +root.dataset.width, H = +root.dataset.height, D = +root.dataset.duration, portrait = H > W;
+    root.classList.toggle("light", v.theme === "light");
+    const $ = s => document.querySelector(s), light = v.theme === "light";
+    const items = String(v.items).split("|").map(s => s.trim()).filter(Boolean);
+    const given = String(v.cues).split(",").map(s => parseFloat(s)).filter(n => !isNaN(n));
+    const cues = items.map((_, i) => i < given.length ? given[i] : (given.length ? given[given.length - 1] : -.4) + (i - given.length + 1));
+    const hasTitle = !!String(v.title).trim();
+    $("#kicker").textContent = v.title; if (!hasTitle) $("#kicker").style.display = "none";
+    // Size: portrait box = 880 tall (160-1040), 820 wide; landscape = 900 wide, 1000 tall.
+    const maxH = portrait ? 880 : 1000, panelW = portrait ? 820 : 900;
+    const chrome = 60 + (hasTitle ? 62 : 0);
+    const rowH = Math.min(portrait ? 124 : 112, Math.floor((maxH - chrome) / items.length));
+    const font = Math.round(Math.min(56, rowH * .46)), chipD = Math.round(Math.min(84, rowH * .66));
+    const panel = $("#panel"), list = $("#list"), hl = $("#hl");
+    Object.assign(panel.style, { width: panelW + "px", left: (portrait ? 495 : W / 2) + "px", top: (v.y || (portrait ? 690 : 540)) + "px" });
+    hl.style.height = (rowH - 10) + "px";
+    const rows = items.map((t, i) => {
+      const r = document.createElement("div"); r.className = "row"; r.style.height = rowH + "px";
+      r.innerHTML = `<div class="chip demi"></div><div class="txt heavy"></div><svg class="chk" viewBox="0 0 46 46"><path d="M9 24 L19 34 L37 13"/></svg>`;
+      const c = r.querySelector(".chip"); c.textContent = String(i + 1).padStart(2, "0");
+      Object.assign(c.style, { width: chipD + "px", height: chipD + "px", fontSize: Math.round(chipD * .36) + "px" });
+      const tx = r.querySelector(".txt"); tx.textContent = t; tx.style.fontSize = font + "px";
+      list.appendChild(r); return r;
+    });
+    // Keep the whole panel inside the box (portrait 160-1040) even when the title makes it taller.
+    const ph = panel.offsetHeight, cy = parseFloat(panel.style.top), lo = portrait ? 160 : 40, hi = portrait ? 1040 : H - 40;
+    panel.style.top = Math.min(Math.max(cy, lo + ph / 2), hi - ph / 2) + "px";
+    // Long items: shrink that row's text to fit.
+    rows.forEach(r => { const tx = r.querySelector(".txt"); if (tx.scrollWidth > tx.clientWidth) tx.style.fontSize = Math.floor(font * tx.clientWidth / tx.scrollWidth) + "px"; });
+    const cv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();  // GSAP tweens real colours, not var()
+    const BG = cv("--bg"), TEXT = cv("--text"), HI = cv("--highlight");
+    const ink = light ? BG : TEXT, chipLine = light ? "rgb(from var(--bg) r g b / .55)" : "rgba(255,255,255,.7)";
+    const doneFill = cv(light ? "--accent-light" : "--accent");
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(panel, { opacity: 0, scale: .94, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: .4, ease: "power3.out" }, 0)
+      .fromTo("#kicker", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: .3, ease: "power3.out" }, .08)
+      .fromTo(rows, { opacity: 0, x: -30 }, { opacity: .35, x: 0, duration: .35, ease: "power3.out", stagger: .06 }, .12);
+    const last = Math.max(0, D - .35);
+    cues.forEach((c, i) => {
+      if (c > last) return;
+      const at = Math.max(c, .12 + .06 * i + .35), r = rows[i], chip = r.querySelector(".chip");
+      if (i === 0 || cues[i - 1] > last) tl.fromTo(hl, { y: r.offsetTop + 5, opacity: 0, scaleX: .96 }, { opacity: 1, scaleX: 1, duration: .25, ease: "power2.out" }, at);
+      else tl.to(hl, { y: r.offsetTop + 5, duration: .3, ease: "power3.inOut" }, at);
+      tl.to(r, { opacity: 1, duration: .2, ease: "power2.out" }, at)
+        .to(chip, { backgroundColor: HI, borderColor: HI, color: BG, duration: .15, ease: "power2.out" }, at)
+        .fromTo(chip, { scale: 1 }, { scale: 1.22, duration: .14, ease: "power2.out", yoyo: true, repeat: 1 }, at)
+        .fromTo(r.querySelector(".txt"), { x: 0 }, { x: 8, duration: .14, ease: "back.out(3)", yoyo: true, repeat: 1 }, at);
+      if (i > 0 && cues[i - 1] <= last) {
+        const p = rows[i - 1], pc = p.querySelector(".chip");
+        tl.to(p, { opacity: .7, duration: .25, ease: "power2.out" }, at)
+          .to(pc, { backgroundColor: doneFill, borderColor: doneFill, color: light ? TEXT : BG, duration: .2, ease: "power2.out" }, at)
+          .fromTo(p.querySelector(".chk"), { opacity: 0, scale: .4, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: .3, ease: "back.out(2.5)" }, at + .05);
+      }
+    });
+    tl.to(panel, { opacity: 0, y: -20, duration: .3, ease: "power2.in" }, Math.max(0, D - .3));
+    window.__timelines = window.__timelines || {};
+    window.__timelines["steps"] = tl;
+    tl.seek(0);
+  </script>
+</body>
+</html>

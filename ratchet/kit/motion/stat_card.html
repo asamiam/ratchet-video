@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[
+  {"id":"value","type":"string","label":"Big value","default":"42%"},
+  {"id":"label","type":"string","label":"Label","default":"LABEL"},
+  {"id":"x","type":"number","label":"Centre x (0 = layout default)","default":0},
+  {"id":"y","type":"number","label":"Centre y (0 = layout default)","default":0}
+]'>
+<head>
+  <meta charset="UTF-8" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="brand.css" />
+  <style>
+    #card { position: absolute; transform: translate(-50%, -50%); padding: 34px 56px 30px; text-align: center; overflow: hidden; }
+    #value { color: var(--text); font-size: 120px; line-height: 1; white-space: nowrap; }
+    #label { color: var(--accent); font-size: 28px; margin-top: 16px; white-space: nowrap; }
+    #sheen { position: absolute; top: 0; bottom: 0; width: 40%; left: 0;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,.18), transparent); }
+    .portrait #value { font-size: 150px; } .portrait #label { font-size: 34px; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="stat_card" data-start="0" data-duration="4" data-width="1920" data-height="1080">
+    <div id="scene" class="clip" data-start="0" data-duration="4">
+      <div id="card" class="glass"><div id="value" class="heavy"></div><div id="label" class="demi"></div><div id="sheen"></div></div>
+    </div>
+  </div>
+  <script>
+    const v = window.__hyperframes.getVariables(), root = document.getElementById("root");
+    const W = +root.dataset.width, H = +root.dataset.height, D = +root.dataset.duration, portrait = H > W;
+    root.classList.toggle("portrait", portrait);
+    document.getElementById("value").textContent = v.value;
+    document.getElementById("label").textContent = v.label;
+    const card = document.getElementById("card");
+    card.style.left = (v.x || (portrait ? W / 2 : W * 0.78)) + "px";
+    card.style.top = (v.y || (portrait ? H * 0.78 : H * 0.32)) + "px";  // mobile: under the caption band
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(card, { opacity: 0, y: 60, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .45, ease: "back.out(1.6)" }, 0)
+      .fromTo("#value", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .35, ease: "power3.out" }, .12)
+      .fromTo("#label", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .35, ease: "power2.out" }, .22)
+      .fromTo("#sheen", { xPercent: -150 }, { xPercent: 300, duration: .7, ease: "power2.inOut" }, .35)
+      .to(card, { opacity: 0, y: -30, scale: .96, duration: .28, ease: "power2.in" }, D - .3);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["stat_card"] = tl;
+    tl.seek(0);
+  </script>
+</body>
+</html>

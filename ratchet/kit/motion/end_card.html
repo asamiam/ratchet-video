@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"tagline","type":"string","label":"Tagline (*word* = highlight)","default":"YOUR *TAGLINE.*"},{"id":"cta","type":"string","label":"Call to action","default":"Follow for more"},{"id":"x","type":"number","label":"Centre x (0 = layout default)","default":0},{"id":"y","type":"number","label":"Centre y (0 = layout default)","default":0}]'>
+<head>
+  <meta charset="UTF-8" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="brand.css" />
+  <style>#bg { position: absolute; inset: 0; background: var(--bg);
+      background-image: linear-gradient(var(--grid) 2px, transparent 2px), linear-gradient(90deg, var(--grid) 2px, transparent 2px);
+      background-size: 64px 64px; }
+    #glow { position: absolute; left: 50%; top: 40%; width: 1400px; height: 1400px; transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgb(from var(--glow) r g b / .9), transparent 60%); }
+    #stack { position: absolute; transform: translate(-50%, -50%); text-align: center; }
+    #logo { width: 1000px; display: block; margin: 0 auto 18px; filter: drop-shadow(0 0 30px var(--accent-soft)); }
+    #tag { color: var(--text); font-size: 72px; margin-top: 4px; white-space: nowrap; }
+    #tag b { color: var(--highlight); font-weight: 800; }
+    #cta { display: inline-block; margin-top: 40px; background: var(--accent); color: var(--text); font-size: 48px;
+      padding: 18px 56px; border-radius: 60px; box-shadow: 0 0 40px var(--accent-soft); white-space: nowrap; }
+    .portrait #logo { width: 960px; } .portrait #tag { font-size: 76px; } .portrait #cta { font-size: 54px; }</style>
+</head>
+<body>
+  <div id="root" data-composition-id="end_card" data-start="0" data-duration="3" data-width="1920" data-height="1080">
+    <div id="scene" class="clip" data-start="0" data-duration="3"><div id="bg"></div><div id="glow"></div><div id="stack"><img id="logo" src="assets/logo.png" alt="" onerror="this.remove()" /><div id="tag" class="heavy"></div><div id="cta" class="heavy"></div></div></div>
+  </div>
+  <script>
+    const v = window.__hyperframes.getVariables(), root = document.getElementById("root");
+    const W = +root.dataset.width, H = +root.dataset.height, D = +root.dataset.duration, portrait = H > W;
+    root.classList.toggle("portrait", portrait);
+    const $ = s => document.querySelector(s), place = (el, dx, dy, px, py) => {
+      el.style.left = (v.x || (portrait ? px : dx)) + "px"; el.style.top = (v.y || (portrait ? py : dy)) + "px" };
+    const tl = gsap.timeline({ paused: true });
+    $("#tag").innerHTML = v.tagline.replace(/[<>&]/g, "").replace(/\*(.+?)\*/g, "<b>$1</b>");
+    $("#cta").textContent = v.cta;
+    place($("#stack"), W / 2, H * 0.47, W / 2, H * 0.36);
+    tl.fromTo("#glow", { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: 1.2, ease: "power2.out" }, 0)
+      .fromTo("#logo", { opacity: 0, scale: 1.15 }, { opacity: 1, scale: 1, duration: .6, ease: "power3.out" }, .05)
+      .fromTo("#tag", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .4, ease: "power3.out" }, .45)
+      .fromTo("#cta", { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .45, ease: "back.out(2)" }, .75)
+      .to("#cta", { scale: 1.05, duration: .5, yoyo: true, repeat: Math.max(0, Math.floor((D - 1.4) / .5) - 1), ease: "sine.inOut" }, 1.4);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["end_card"] = tl;
+    tl.seek(0);
+  </script>
+</body>
+</html>

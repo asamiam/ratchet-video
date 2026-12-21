@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"lines","type":"string","label":"Lines, | separated (x = strike the previous line, *word* = highlight)","default":"MORE APPS?|x|MORE TABS?|x|MORE *TIME*"},{"id":"cues","type":"string","label":"Cue seconds, comma separated, one per entry in lines","default":"0.3,1.0,1.6,2.3,3.0"},{"id":"theme","type":"string","label":"dark | light (window layout background)","default":"dark"},{"id":"y","type":"number","label":"Text block centre y (0 = layout default)","default":0},{"id":"size","type":"number","label":"Font px (0 = layout default)","default":0}]'>
+<head>
+  <meta charset="UTF-8" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="brand.css" />
+  <style>.ln { position: absolute; top: 0; text-align: center; text-transform: uppercase; color: var(--text); line-height: 1.04;
+      opacity: 0; transform-origin: 50% 50%; text-shadow: 0 6px 24px rgba(0,0,0,.45); }
+    .tx { position: relative; display: inline-block; }
+    .hl { color: var(--highlight); }
+    .bar { position: absolute; left: -3%; width: 106%; top: 50%; height: .11em; margin-top: -.055em; border-radius: .06em;
+      background: var(--highlight); transform: scaleX(0); transform-origin: 0 50%; }
+    .light .ln { color: var(--bg); text-shadow: none; }</style>
+</head>
+<body>
+  <div id="root" data-composition-id="kinetic" data-start="0" data-duration="3" data-width="1920" data-height="1080">
+    <div id="scene" class="clip" data-start="0" data-duration="3"></div>
+  </div>
+  <script>
+    // Kinetic typography: keywords timed to speech. "x" strikes the previous line; *word* = highlight. Mobile safe zone: y 160-1040.
+    const v = window.__hyperframes.getVariables(), root = document.getElementById("root"), scene = document.getElementById("scene");
+    const W = +root.dataset.width, H = +root.dataset.height, D = +root.dataset.duration, portrait = H > W;
+    root.classList.toggle("light", v.theme === "light");
+    const size = v.size || (portrait ? 92 : 80), cy = v.y || (portrait ? 640 : 460), maxW = portrait ? 900 : 1400;
+    const top0 = portrait ? 160 : 60, bot0 = portrait ? 1040 : H - 60, gap = Math.round(size * .14), MAXV = 4;
+    const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const entries = String(v.lines).split("|").map(s => s.trim()).filter(Boolean);
+    const cues = String(v.cues).split(",").map(Number).filter(n => !isNaN(n));
+    for (let i = cues.length; i < entries.length; i++) cues.push(i ? cues[i - 1] + .8 : .3);
+    // Build the shown lines and the strike events.
+    const shown = [], events = [];
+    entries.forEach((e, i) => {
+      if (e.toLowerCase() === "x") {
+        const t = [...shown].reverse().find(l => !l.struck);
+        if (t) { t.struck = true; events.push({ t: cues[i], strike: t }); }
+        return;
+      }
+      const el = document.createElement("div");
+      el.className = "ln heavy";
+      Object.assign(el.style, { left: (W - maxW) / 2 + "px", width: maxW + "px", fontSize: size + "px" });
+      el.innerHTML = '<span class="tx"><span class="t">' + esc(e).replace(/\*([^*]+)\*/g, '<span class="hl">$1</span>') + '</span><span class="bar"></span></span>';
+      scene.appendChild(el);
+      const l = { el, h: el.offsetHeight, struck: false };
+      shown.push(l); events.push({ t: cues[i], show: l, k: shown.length - 1 });
+    });
+    // Stack positions for the visible window (last MAXV lines), centred on cy and kept inside the safe zone.
+    const layout = k => {
+      const vis = shown.slice(Math.max(0, k - MAXV + 1), k + 1);
+      const total = vis.reduce((a, l) => a + l.h, 0) + gap * (vis.length - 1);
+      let y = Math.min(Math.max(cy - total / 2, top0), bot0 - total);
+      return vis.map(l => { const p = y; y += l.h + gap; return [l, p]; });
+    };
+    const tl = gsap.timeline({ paused: true });
+    events.forEach(ev => {
+      if (ev.strike) {
+        const l = ev.strike;
+        tl.to(l.el.querySelector(".bar"), { scaleX: 1, duration: .25, ease: "power2.out" }, ev.t)
+          .to(l.el.querySelector(".t"), { opacity: .45, duration: .25, ease: "power2.out" }, ev.t);
+        return;
+      }
+      const pos = layout(ev.k);
+      pos.forEach(([l, y]) => {
+        if (l === ev.show) tl.fromTo(l.el, { y: y + 40, scale: .9, opacity: 0 }, { y, scale: 1, opacity: 1, duration: .35, ease: "back.out(1.6)" }, ev.t);
+        else tl.to(l.el, { y, duration: .35, ease: "power3.out" }, ev.t);
+      });
+      const out = shown[ev.k - MAXV];
+      if (out) tl.to(out.el, { y: pos[0][1] - out.h - 40, opacity: 0, duration: .35, ease: "power3.out" }, ev.t);
+    });
+    tl.to(scene, { opacity: 0, duration: .3, ease: "power2.in" }, Math.max(0, D - .3));
+    window.__timelines = window.__timelines || {};
+    window.__timelines["kinetic"] = tl;
+    tl.seek(0);
+  </script>
+</body>
+</html>

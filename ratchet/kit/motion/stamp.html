@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"text","type":"string","label":"Text (\\n = new line)","default":"COOL.\\nNOT ENOUGH."},{"id":"x","type":"number","label":"Centre x (0 = layout default)","default":0},{"id":"y","type":"number","label":"Centre y (0 = layout default)","default":0}]'>
+<head>
+  <meta charset="UTF-8" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="brand.css" />
+  <style>#stamp { position: absolute; transform: translate(-50%, -50%) rotate(-7deg); }
+    #ink { color: var(--highlight); font-size: 92px; line-height: .95; text-align: center; padding: 22px 40px;
+      border: 9px solid var(--highlight); border-radius: 22px; white-space: pre; text-shadow: 0 4px 18px rgba(0,0,0,.5);
+      box-shadow: 0 10px 30px rgba(0,0,0,.45); background: rgb(from var(--bg) r g b / .35); }
+    .portrait #ink { font-size: 110px; }</style>
+</head>
+<body>
+  <div id="root" data-composition-id="stamp" data-start="0" data-duration="3" data-width="1920" data-height="1080">
+    <div id="scene" class="clip" data-start="0" data-duration="3"><div id="stamp"><div id="ink" class="heavy"></div></div></div>
+  </div>
+  <script>
+    const v = window.__hyperframes.getVariables(), root = document.getElementById("root");
+    const W = +root.dataset.width, H = +root.dataset.height, D = +root.dataset.duration, portrait = H > W;
+    root.classList.toggle("portrait", portrait);
+    const $ = s => document.querySelector(s), place = (el, dx, dy, px, py) => {
+      el.style.left = (v.x || (portrait ? px : dx)) + "px"; el.style.top = (v.y || (portrait ? py : dy)) + "px" };
+    const tl = gsap.timeline({ paused: true });
+    $("#ink").textContent = v.text.replace(/\\n/g, "\n");
+    place($("#stamp"), W * 0.78, H * 0.36, W / 2, H * 0.79);
+    tl.fromTo("#ink", { opacity: 0, scale: 1.9 }, { opacity: 1, scale: 1, duration: .22, ease: "power4.in" }, 0)
+      .to("#ink", { x: 7, duration: .04, yoyo: true, repeat: 3, ease: "none" }, .22)
+      .fromTo("#ink", { rotation: 0 }, { rotation: 2, duration: D - .6, ease: "none" }, .4)
+      .to("#ink", { opacity: 0, scale: .92, duration: .25, ease: "power2.in" }, D - .28);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["stamp"] = tl;
+    tl.seek(0);
+  </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+[project]
+name = "ratchet"
+version = "0.3.0"
+description = "Conversation-driven video editor: script, cut, caption, animate and storyboard with Claude Code"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "ratchet/LICENSE-video-use"]
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.4",
+    "pillow>=12",
+    "opencv-python-headless>=5",
+    "faster-whisper>=1.2.1,<2",  # speech to text
+    "huggingface-hub>=2,<3",     # fetches the speech model (ratchet setup)
+    "torch>=2.15,<3",
+    "torchvision>=0.29",
+    "torchaudio>=2.11,<3",       # word alignment
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9", "ruff>=0.14"]
+
+[project.scripts]
+ratchet = "ratchet.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["ratchet"]
+
+[tool.setuptools.package-data]
+ratchet = ["LICENSE-video-use", "kit/**/*", "skill/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 150
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "C4", "C90", "UP", "SIM", "RET", "PIE"]
+ignore = ["SIM117", "SIM905", "RET503", "RET505"]
+mccabe.max-complexity = 12
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E731"]
+"ratchet/storyboard.py" = ["E501"]  # an inline HTML page

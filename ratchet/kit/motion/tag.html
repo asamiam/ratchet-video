@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"text","type":"string","label":"Tag text","default":"+1 VITALITY"},{"id":"x","type":"number","label":"Tag centre x","default":820},{"id":"y","type":"number","label":"Tag centre y","default":960},{"id":"px","type":"number","label":"Point x (what it labels)","default":620},{"id":"py","type":"number","label":"Point y","default":720}]'>
+<head>
+  <meta charset="UTF-8" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="brand.css" />
+  <style>#pill { position: absolute; transform: translate(-50%, -50%); background: var(--highlight); color: var(--bg);
+      font-size: 38px; padding: 10px 24px; border-radius: 14px; white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+    svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }</style>
+</head>
+<body>
+  <div id="root" data-composition-id="tag" data-start="0" data-duration="3" data-width="1920" data-height="1080">
+    <div id="scene" class="clip" data-start="0" data-duration="3">
+      <svg><line id="lead" stroke="var(--highlight)" stroke-width="5" stroke-linecap="round" /><circle id="dot" r="10" fill="var(--highlight)" /></svg>
+      <div id="pill" class="heavy"></div>
+    </div>
+  </div>
+  <script>
+    // Annotation: highlight tag + leader line to the thing it labels (keep the tag inside the safe zone: x <= 920, y 130-1130 on mobile).
+    const v = window.__hyperframes.getVariables(), root = document.getElementById("root");
+    const D = +root.dataset.duration, $ = s => document.querySelector(s);
+    $("#pill").textContent = v.text;
+    Object.assign($("#pill").style, { left: v.x + "px", top: v.y + "px" });
+    const L = $("#lead"), len = Math.hypot(v.x - v.px, v.y - v.py);
+    L.setAttribute("x1", v.px); L.setAttribute("y1", v.py); L.setAttribute("x2", v.x); L.setAttribute("y2", v.y);
+    L.setAttribute("stroke-dasharray", len); $("#dot").setAttribute("cx", v.px); $("#dot").setAttribute("cy", v.py);
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#dot", { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: .2, ease: "back.out(3)" }, 0)
+      .fromTo(L, { attr: { "stroke-dashoffset": len } }, { attr: { "stroke-dashoffset": 0 }, duration: .3, ease: "power2.out" }, .1)
+      .fromTo("#pill", { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .3, ease: "back.out(2)" }, .3)
+      .to(["#pill", "#lead", "#dot"], { opacity: 0, duration: .25, ease: "power2.in" }, D - .28);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["tag"] = tl;
+    tl.seek(0);
+  </script>
+</body>
+</html>

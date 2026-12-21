@@ -1,0 +1,37 @@
+# Core look. A workspace theme (ratchet.toml: theme = "<folder>") overrides any of these in its own theme.toml.
+name = "Default"
+font = "Helvetica Neue"                            # captions: font family name (libass, bold)
+css_font = '"Helvetica Neue", Helvetica, Arial, sans-serif'   # motion templates
+font_file = "/System/Library/Fonts/HelveticaNeue.ttc"         # thumbnails; missing -> Pillow's default font
+font_index = 1                                     # face inside a .ttc (1 = Helvetica Neue Bold)
+
+[colors]                    # also CSS variables in every motion template: --bg, --accent-soft, ...
+bg = "#0e1116"              # dark base
+bg_2 = "#1a2230"            # glass card top
+grid = "#1b2129"            # thumbnail / end card grid lines
+glow = "#23344d"            # thumbnail / end card glow
+accent = "#5b8def"          # rims, checks, buttons
+accent_soft = "rgba(91, 141, 239, .35)"
+accent_light = "#2f62c9"    # accent on light backgrounds
+highlight = "#f5a524"       # *word* emphasis, strikes, active step
+text = "#ffffff"
+paper = "#f3f5f9"           # light panels
+caption = "#7fb2ff"         # the word being spoken in captions
+pointer = "#ffd640"         # o.pointer circle + arrow
+sting_bg = "#000000"        # fills the frame around assets/sting.mp4
+
+# Window layout backgrounds ("theme": dark | light in a Version): base, two colour washes and the grid lines
+# as [r, g, b] / [r, g, b, alpha], plus the window outline.
+[window.dark]
+bg = [14, 17, 22]
+wash1 = [91, 141, 239, 0.12]
+wash2 = [245, 165, 36, 0.08]
+grid = [255, 255, 255, 0.07]
+outline = [91, 141, 239]
+
+[window.light]
+bg = [247, 248, 250]
+wash1 = [91, 141, 239, 0.08]
+wash2 = [245, 165, 36, 0.05]
+grid = [14, 17, 22, 0.06]
+outline = [47, 98, 201]

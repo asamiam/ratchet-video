@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"value","type":"string","label":"Value","default":"r = 0.93"},{"id":"sub","type":"string","label":"Sub line","default":"STRONG LINK · 52 WEEKS"},{"id":"x","type":"number","label":"Centre x (0 = layout default)","default":0},{"id":"y","type":"number","label":"Centre y (0 = layout default)","default":0}]'>
+<head>
+  <meta charset="UTF-8" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="brand.css" />
+  <style>#badge { position: absolute; transform: translate(-50%, -50%); background: var(--accent); border: 5px solid var(--text);
+      border-radius: 26px; padding: 16px 44px 14px; text-align: center; box-shadow: 0 14px 40px rgba(0,0,0,.5), 0 0 40px var(--accent-soft); }
+    #value { color: var(--bg); font-size: 88px; line-height: 1; white-space: nowrap; }
+    #sub { color: var(--bg); font-size: 24px; margin-top: 8px; white-space: nowrap; opacity: .85; }
+    .portrait #value { font-size: 104px; } .portrait #sub { font-size: 28px; }</style>
+</head>
+<body>
+  <div id="root" data-composition-id="badge" data-start="0" data-duration="3" data-width="1920" data-height="1080">
+    <div id="scene" class="clip" data-start="0" data-duration="3"><div id="badge"><div id="value" class="heavy"></div><div id="sub" class="demi"></div></div></div>
+  </div>
+  <script>
+    const v = window.__hyperframes.getVariables(), root = document.getElementById("root");
+    const W = +root.dataset.width, H = +root.dataset.height, D = +root.dataset.duration, portrait = H > W;
+    root.classList.toggle("portrait", portrait);
+    const $ = s => document.querySelector(s), place = (el, dx, dy, px, py) => {
+      el.style.left = (v.x || (portrait ? px : dx)) + "px"; el.style.top = (v.y || (portrait ? py : dy)) + "px" };
+    const tl = gsap.timeline({ paused: true });
+    $("#value").textContent = v.value; $("#sub").textContent = v.sub;
+    place($("#badge"), W * 0.26, H * 0.78, W / 2, H * 0.79);
+    tl.fromTo("#badge", { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .4, ease: "back.out(2.2)" }, 0)
+      .fromTo("#sub", { opacity: 0, y: 10 }, { opacity: .85, y: 0, duration: .3, ease: "power2.out" }, .25)
+      .to("#badge", { scale: 1.04, duration: .18, yoyo: true, repeat: 1, ease: "sine.inOut" }, .65)
+      .to("#badge", { opacity: 0, scale: .9, duration: .25, ease: "power2.in" }, D - .28);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["badge"] = tl;
+    tl.seek(0);
+  </script>
+</body>
+</html>

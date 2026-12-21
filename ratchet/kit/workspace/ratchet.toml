@@ -1,0 +1,2 @@
+# This folder is a ratchet workspace: videos/ + the theme below. ratchet finds it from any folder inside it.
+theme = "theme"

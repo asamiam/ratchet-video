@@ -1,0 +1,23 @@
+.ratchet/
+.DS_Store
+__pycache__/
+# media stays out of git: footage, renders, caches
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.m4a
+*.wav
+*.mp3
+*.webm
+*.mkv
+*.docx
+!theme/assets/**
+videos/**/edit/animations/
+videos/**/edit/clips_*/
+videos/**/edit/matted/
+videos/**/edit/faces/
+videos/**/edit/layout/
+videos/**/edit/verify/
+videos/**/edit/refs/
+videos/**/edit/storyboard_*.html

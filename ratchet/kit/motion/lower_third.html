@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"name","type":"string","label":"Name","default":"YOUR NAME"},{"id":"role","type":"string","label":"Role","default":"WHAT YOU DO"},{"id":"x","type":"number","label":"Centre x (0 = layout default)","default":0},{"id":"y","type":"number","label":"Centre y (0 = layout default)","default":0}]'>
+<head>
+  <meta charset="UTF-8" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="brand.css" />
+  <style>#lt { position: absolute; display: flex; align-items: stretch; gap: 18px; }
+    #bar { width: 12px; background: var(--accent); border-radius: 6px; box-shadow: 0 0 24px var(--accent-soft); transform-origin: top; }
+    #txt { overflow: hidden; padding: 6px 0; }
+    #name { color: var(--text); font-size: 76px; line-height: 1; text-shadow: 0 4px 16px rgba(0,0,0,.6); }
+    #role { color: var(--accent); font-size: 28px; margin-top: 10px; text-shadow: 0 2px 10px rgba(0,0,0,.7); }
+    .portrait #name { font-size: 90px; } .portrait #role { font-size: 32px; }</style>
+</head>
+<body>
+  <div id="root" data-composition-id="lower_third" data-start="0" data-duration="3" data-width="1920" data-height="1080">
+    <div id="scene" class="clip" data-start="0" data-duration="3"><div id="lt"><div id="bar"></div><div id="txt"><div id="name" class="heavy"></div><div id="role" class="demi"></div></div></div></div>
+  </div>
+  <script>
+    const v = window.__hyperframes.getVariables(), root = document.getElementById("root");
+    const W = +root.dataset.width, H = +root.dataset.height, D = +root.dataset.duration, portrait = H > W;
+    root.classList.toggle("portrait", portrait);
+    const $ = s => document.querySelector(s), place = (el, dx, dy, px, py) => {
+      el.style.left = (v.x || (portrait ? px : dx)) + "px"; el.style.top = (v.y || (portrait ? py : dy)) + "px" };
+    const tl = gsap.timeline({ paused: true });
+    $("#name").textContent = v.name; $("#role").textContent = v.role;
+    place($("#lt"), 110, H * 0.70, 90, H * 0.74);
+    tl.fromTo("#bar", { scaleY: 0 }, { scaleY: 1, duration: .3, ease: "power3.out" }, 0)
+      .fromTo("#name", { xPercent: -110, opacity: 0 }, { xPercent: 0, opacity: 1, duration: .4, ease: "power3.out" }, .12)
+      .fromTo("#role", { xPercent: -110, opacity: 0 }, { xPercent: 0, opacity: 1, duration: .4, ease: "power3.out" }, .22)
+      .to(["#name", "#role"], { xPercent: -110, opacity: 0, duration: .28, ease: "power2.in", stagger: .05 }, D - .4)
+      .to("#bar", { scaleY: 0, duration: .2, ease: "power2.in" }, D - .22);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["lower_third"] = tl;
+    tl.seek(0);
+  </script>
+</body>
+</html>

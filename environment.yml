@@ -1,0 +1,11 @@
+# conda env create -f environment.yml && conda activate video && ratchet setup
+name: video
+channels: [conda-forge]
+dependencies:
+  - python=3.14     # newest with builds of every dependency (3.15: waiting on onnxruntime, used by faster-whisper)
+  - ffmpeg>=8       # conda-forge's build has libass (captions; Homebrew's doesn't); 8+ converts HDR
+  - pandoc          # script.md -> script.docx
+  - nodejs>=22      # HyperFrames motion templates (run through npx)
+  - pip
+  - pip:
+      - -e ".[dev]"
