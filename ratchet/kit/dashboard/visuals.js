@@ -45,7 +45,7 @@ function pin(v, at) {
 /** After an edit in the text, every icon goes along with its words. One whose words are gone comes back if they do. */
 export function follow(before, now) {
   for (const v of doc.visuals) {
-    const was = places.get(v) || null, to = was ? moved(before, now, was) : find(now, v.quote);
+    const was = places.has(v) ? places.get(v) : find(before, v.quote), to = was ? moved(before, now, was) : find(now, v.quote);
     const same = to && find(now, v.quote, to[0]), at = same && same[1] <= to[1] ? same : to;
     if (was && at && before.slice(...was) !== now.slice(...at)) {
       touch(v);
