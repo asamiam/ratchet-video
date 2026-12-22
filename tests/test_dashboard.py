@@ -144,6 +144,7 @@ def test_a_dropped_file_cannot_leave_its_folder_or_be_a_program(site, name):
 def test_a_new_video_starts_empty_and_a_name_is_used_once(site):
     assert site("POST", "/api/new", {"topic": "Fresh"})[1] == {"name": "Fresh"}
     page = site("GET", "/api/script?video=Fresh")[1]
+    assert page["code"]         # an open page reloads itself when this changes
     assert (page["parts"], page["score"], page["before"], page["chat"]) == ([], None, None, [])
     assert site("POST", "/api/new", {"topic": "fresh"})[0] == 400
 

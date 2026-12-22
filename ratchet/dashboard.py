@@ -218,7 +218,8 @@ def script_page(v: Video) -> dict:
             "marks": [{"kind": k, **m} for k, found in [*hooked.items(), *fed["quotes"].items()] for m in found],
             "suggestions": script.suggestions(v.edit), "visuals": script.visuals(v.edit), "chat": talk,
             "files": files.listing(v.folder), "cut": cut_page(v), "listening": notes.listening(CACHE),
-            "waiting": bool(sent) and notes.waiting(said_key(v, sent), CACHE), "pace": score.WORDS_PER_S}
+            "waiting": bool(sent) and notes.waiting(said_key(v, sent), CACHE), "pace": score.WORDS_PER_S,
+            "code": max(stamp(p) for p in PAGE.iterdir())}
 
 
 def clips(root: Path = WORKSPACE) -> list[dict]:

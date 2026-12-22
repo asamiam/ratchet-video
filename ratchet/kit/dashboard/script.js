@@ -9,7 +9,7 @@ import { follow, icons, lit, openAt, relocate, unsaved, visuals } from './visual
 
 const SECTIONS = ['Hook', 'Intro', 'Problem', 'Story', 'Demo', 'Proof', 'Payoff', 'Why it matters', 'CTA'];
 const EVERY_MS = 2500;
-let doc = null, typing = null;
+let doc = null, typing = null, code;      // code: which version of the page's own files this tab is running
 
 const paragraphs = () => area().value.split('\n').filter(t => t.trim());
 const words = text => /^\(.*\)$/.test(text.trim()) ? 0 : (text.toLowerCase().replaceAll('’', "'").match(/[a-z0-9']+/g) || []).length;
@@ -17,6 +17,7 @@ const words = text => /^\(.*\)$/.test(text.trim()) ? 0 : (text.toLowerCase().rep
 /** at: the words to go to. */
 export async function script(root, name, at) {
   doc = { ...await get('script', { video: name }), root, saving: Promise.resolve(), turn: 0, replies: new Map() };
+  code ??= doc.code;
   root.innerHTML = `<div class="script"><div><div class="box" id="files"></div>
       <div class="box"><div class="row" style="margin-bottom:16px"><b class="num" id="total"></b><span class="mut" id="state" role="status" style="margin-right:auto"></span>
           <button class="btn" id="back" hidden></button><button class="btn" id="older" hidden>Earlier versions</button><button class="btn" id="copy">Copy text</button></div>
@@ -207,6 +208,8 @@ async function look(mine = doc) {
   if (mine.edits.size) { await save(); return; }      // the last one didn't arrive
   const { turn } = mine, seen = await get('script', { video: mine.name });
   if (mine !== doc || typing || mine.clash || turn !== mine.turn || !mine.root.isConnected) return;
+  // Ratchet was updated: load the new page, but not over a message or a note being written
+  if (seen.code !== code && !$$('textarea').some(t => t !== area() && t.value.trim())) { location.reload(); return; }
   const rewritten = seen.base !== mine.base, seenAs = d => JSON.stringify([d.visuals, d.marks, d.suggestions, d.before, d.score, d.stale, d.steps, d.flow, d.chat, d.listening, d.waiting, d.files, d.cut]), before = seenAs(mine);
   Object.assign(mine, seen);
   relocate();
