@@ -150,6 +150,20 @@ def test_confusing_words_cost_the_hook_and_void_that_sentence():
         score.score_hook(words, {"lost": [mark("went quiet")]})
 
 
+def test_a_line_strangers_cannot_follow_costs_the_story_and_earns_nothing():
+    lost = [mark("two in the afternoon", strength=1)]
+    clear = score.score(SCRIPT, {**FULL, "lost": []})
+    assert (clear.total, clear.lost, score.score(SCRIPT, FULL).lost) == (100, [], None)
+    r = score.score(SCRIPT, {**FULL, "lost": lost * 2})
+    assert r.lost == ["two in the afternoon"] and r.total == round(sum(p.points for p in r.parts)) - score.LOST < 95
+    assert any("a stranger is lost" in p for p in r.problems) and r.next_steps()[0].startswith("Clarity (+5)")
+    assert score.breakdown(r, None)["story: clarity"] == -5
+    assert score.score(SCRIPT, {**FULL, "lost": [mark("use AI", strength=1)]}).total == 100      # in the opening: the hook counts it
+    assert score.score(SCRIPT, {"lost": lost}).total == 0
+    with pytest.raises(SystemExit, match="always 1"):
+        score.score(SCRIPT, {"lost": [mark("The end")]})
+
+
 def test_script_and_cut_keep_separate_histories(tmp_path):
     r = score.score(SCRIPT, FULL)
     score.record(tmp_path, SCRIPT, r, "claude")

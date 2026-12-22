@@ -15,6 +15,8 @@ Five rungs, 20 points each. A rung is reached at 12 (solid marks throughout), th
 unmistakable), and a level needs every rung below it. Each score is kept in
 edit/story_scores.jsonl, so the next one shows the change. Compare scores by the same judge only, and read
 a change under 5 points as noise: a model marks the same script slightly differently each time.
+
+A spot after the opening where a stranger can't tell what is meant costs LOST points, and marks on its sentence earn nothing.
 """
 from __future__ import annotations
 
@@ -39,6 +41,7 @@ RUNGS = ("Facts", "Hooks", "Stakes", "Arcs and loops", "Signature")
 PAIRED = ("hooks", "arcs", "loops")     # marks that go from one line to another
 KINDS = ("facts", "hooks", "stakes", "arcs", "loops", "signature")
 REACHED = (12, 12, 12, 12, 16)          # of a rung's 20 points
+LOST = 5                                # a first guess, per confusing spot
 WORDS_PER_S = 2.6                       # measured on published talking-head cuts
 INTRO_S, EARLY_S, LOOP_S, DEAD_S = 10, 5, 8, 15
 
@@ -95,8 +98,8 @@ def check_shape(marks: dict, kinds: tuple[str, ...] = KINDS) -> None:
                 raise SystemExit(f'{kind}: each mark needs a "quote" and a "strength" of 1, 2 or 3, got {m}')
 
 
-def locate(words: list[tuple[float, str]], marks: dict) -> tuple[dict[str, list[Mark]], list[str]]:
-    """Marks placed on the video's clock, and what is wrong with the ones that can't be."""
+def locate(words: list[tuple[float, str]], marks: dict, muddy: set[int] = frozenset()) -> tuple[dict[str, list[Mark]], list[str]]:
+    """Marks placed on the video's clock, and what is wrong with the ones that can't be. muddy: the words of confusing sentences."""
     check_shape(marks)
     clocked = [(t, token) for t, word in words for token in tokens(word)]
     times, words = [t for t, _ in clocked], [token for _, token in clocked]
@@ -111,10 +114,34 @@ def locate(words: list[tuple[float, str]], marks: dict) -> tuple[dict[str, list[
             elif kind in PAIRED and not to:
                 why = f'"{m["to"]}" does not come after' if m.get("to") else "never paid off:"
                 problems.append(f'{kind}: {why} "{m["quote"]}"')
+            elif muddy & {*range(*at), *range(*(to or (0, 0)))}:
+                problems.append(f'{kind}: a stranger is lost at "{m["quote"]}"')
             else:
                 lands = times[to[0]] if to else None
                 placed[kind].append(Mark(m["quote"], m["strength"] / 3, times[at[0]], times[at[1] - 1] + 1 / WORDS_PER_S, lands))
     return placed, problems
+
+
+def confusing(words: list[tuple[float, str]], marks: dict) -> tuple[list[str], set[int], list[str]]:
+    """Spots after the opening that lose a stranger (the opening's own are the hook's to count), the words of their
+    sentences, and what is wrong with the marks that can't be placed."""
+    check_shape(marks, ("lost",))
+    heard, line, n = [], [], 0
+    for _, word in words:
+        heard += (its := tokens(word))
+        line += [n] * len(its)
+        n += word.endswith((".", "?", "!"))
+    first = len(tokens(hook.opening(words)))
+    spots, muddy, problems = {}, set(), []
+    for m in marks.get("lost", []):
+        if m["strength"] != 1:
+            raise SystemExit("lost: the strength is always 1, a confusing spot is never a good line")
+        if at := find(heard, m["quote"], first):
+            spots[at] = m["quote"]
+            muddy |= set(line[slice(*at)])
+        elif not find(heard, m["quote"]):
+            problems.append(f'lost: not in the script: "{m["quote"]}"')
+    return list(spots.values()), {i for i, at in enumerate(line) if at in muddy}, problems
 
 
 # -------- the score ----------------------------------------------------------
@@ -135,13 +162,14 @@ class Result:
     dead: list[tuple[float, float]]
     problems: list[str]
     turns: list[float]            # when a loop opens or closes, or a hook or arc lands
+    lost: list[str] | None = None    # confusing spots; None: marked before clarity counted
 
     def rung(self, n: int) -> float:
         return sum(p.points for p in self.parts if p.rung == n)
 
     @property
     def total(self) -> int:
-        return round(sum(p.points for p in self.parts))
+        return max(0, round(sum(p.points for p in self.parts)) - LOST * len(self.lost or []))
 
     @property
     def level(self) -> int:
@@ -155,7 +183,8 @@ class Result:
         """What to fix: the rung that blocks the next level first, then wherever the most points are left."""
         todo = sorted((p for p in self.parts if p.points < p.most - 1e-9),
                       key=lambda p: (p.rung != self.level, p.points - p.most))
-        return [f"{RUNGS[p.rung]} (+{p.most - p.points:.0f}): {p.fix}" for p in todo]
+        return ([f'Clarity (+{LOST}): say what they need to know before "{q}"' for q in self.lost or []]
+                + [f"{RUNGS[p.rung]} (+{p.most - p.points:.0f}): {p.fix}" for p in todo])
 
 
 def best(marks: list[Mark], n: int = 1) -> float:
@@ -176,7 +205,9 @@ def dead_stretches(placed: dict[str, list[Mark]], length: float) -> list[tuple[f
 def score(script: str | list[tuple[float, str]], marks: dict) -> Result:
     """script: its text, or (seconds, word) pairs when the real times are known."""
     words = paced(script) if isinstance(script, str) else script
-    placed, problems = locate(words, marks)
+    lost, muddy, unplaced = confusing(words, marks)
+    placed, problems = locate(words, marks, muddy)
+    problems += unplaced
     intro = [m for m in placed["hooks"] if m.start <= INTRO_S]
     body = [m for m in placed["hooks"] if m.start > INTRO_S]
     early = [m for m in placed["stakes"] if m.start <= EARLY_S]
@@ -193,7 +224,8 @@ def score(script: str | list[tuple[float, str]], marks: dict) -> Result:
         Part(3, 9 * best(placed["arcs"], 2), 9, "build tension and release it, twice: a hard line, then the payoff or laugh"),
         Part(3, 0 if dead else 2, 2, f"nothing opens, turns or pays off at {where}: cut it or add a turn"),
         Part(4, 20 * best(placed["signature"], 2), 20, "add what makes it yours: a recurring line, format or ending (THEME.md)"),
-    ], dead, problems, sorted({t for m in loops for t in (m.start, m.lands)} | {m.lands for m in placed["hooks"] + placed["arcs"]}))
+    ], dead, problems, sorted({t for m in loops for t in (m.start, m.lands)} | {m.lands for m in placed["hooks"] + placed["arcs"]}),
+        lost if "lost" in marks else None)
 
 
 def score_hook(words: list[tuple[float, str]], marks: dict) -> dict[str, float]:
@@ -211,6 +243,8 @@ def score_hook(words: list[tuple[float, str]], marks: dict) -> dict[str, float]:
 def breakdown(result: Result, hooked: dict[str, float] | None) -> dict[str, float]:
     """Every part of both scores by name, so `ratchet results` can check them one at a time."""
     parts = {f"hook: {a}": p for a, p in (hooked or {}).items()} | {f"story: {r.lower()}": result.rung(n) for n, r in enumerate(RUNGS)}
+    if result.lost is not None:
+        parts["story: clarity"] = -LOST * len(result.lost)
     return {k: round(v, 1) for k, v in parts.items()}
 
 
@@ -237,8 +271,9 @@ SINGLE = {"type": "object", "properties": {"quote": TEXT, "strength": STRENGTH, 
 def schema() -> dict:
     pair = {"type": "object", "properties": {"quote": TEXT, "to": {"type": ["string", "null"]}, "strength": STRENGTH, "why": TEXT},
             "required": ["quote", "to", "strength", "why"]}
-    return {"type": "object", "required": list(KINDS),
-            "properties": {k: {"type": "array", "items": pair if k in PAIRED else SINGLE} for k in KINDS}}
+    lost = hook.schema(SINGLE)["properties"]["lost"]
+    return {"type": "object", "required": [*KINDS, "lost"],
+            "properties": {**{k: {"type": "array", "items": pair if k in PAIRED else SINGLE} for k in KINDS}, "lost": lost}}
 
 
 def prompt(script: str, voice: str) -> str:
@@ -308,6 +343,8 @@ def report(result: Result, before: dict | None, seconds: float, hooked: dict[str
     for n, rung in enumerate(RUNGS):
         points = result.rung(n)
         out.append(f"  {n + 1} {rung:15s} {'#' * round(points / 2):10s} {points:4.0f}/20  {LEVELS[n + 1]}")
+    if result.lost is not None:
+        out.append(f"  clarity {-LOST * len(result.lost)}  a stranger is lost here" if result.lost else "  clarity: nothing confusing")
     if steps := result.next_steps():
         out += ["", f"To reach {LEVELS[result.level + 1]}:" if result.level < 5 else "To push it further:"]
         out += [f"  - {s}" for s in steps[:4]]

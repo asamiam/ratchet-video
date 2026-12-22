@@ -101,7 +101,7 @@ function ladderBox(s) {
     <p>${next ? `To reach ${next.who}, ${next.rung.toLowerCase()} must go from ${Math.round(next.points)} to ${next.need}.
       ${s.ladder.some(r => r.state === 'waits') ? 'Some higher rungs are already strong enough, but each one needs the rungs below it.' : ''}` : 'Every rung reached.'}</p>
     <ol class="ladder">${s.ladder.map((r, i) => `<li class="${r.state}"><b>${i + 1}</b><b>${r.who}</b><span><b>${r.rung}.</b> ${ABOUT[r.rung]}</span>
-      <span class="bar"><i style="width:${r.points * 5}%"></i><u style="left:${r.need * 5}%"></u></span><span class="num right">${Math.round(r.points)}/20</span><span>${says[r.state](r)}</span></li>`).reverse().join('')}</ol></div>`;
+      <span class="bar"><i style="width:${r.points * 5}%"></i><u style="left:${r.need * 5}%"></u></span><span class="num right">${Math.round(r.points)}/20</span><span>${says[r.state](r)}</span></li>`).reverse().join('')}</ol>${clarity(s.parts, 'story')}</div>`;
 }
 
 export function score(root, v, feedback) {

@@ -23,7 +23,8 @@ is there; never pick a number for the whole script.
  "stakes": [{"quote": "...", "strength": 2, "why": "..."}],
  "arcs": [{"quote": "the tension", "to": "the release", "strength": 2, "why": "..."}],
  "loops": [{"quote": "the question it opens", "to": "the line that answers it", "strength": 3, "why": "..."}],
- "signature": [{"quote": "...", "strength": 2, "why": "..."}]}
+ "signature": [{"quote": "...", "strength": 2, "why": "..."}],
+ "lost": [{"quote": "the confusing words", "strength": 1, "why": "what they haven't been told"}]}
 ```
 
 - `quote` and `to` are copied from the script word for word, one line or less. A quote that isn't there doesn't count.
@@ -34,6 +35,13 @@ is there; never pick a number for the whole script.
 - **arcs**: a hard or tense line, then the payoff, relief or laugh. A list is not an arc.
 - **loops**: the viewer is made to wait for something specific. A question answered in the next line is not a loop.
 - **signature**: something `THEME.md` lists, or that recurs in this creator's videos.
+- **lost**: words after the opening that a stranger can't place, going only by what was said before them or in the same
+  sentence. Ask of every line: will they know what I'm talking about, and why it matters to me? "The oven was
+  still cold" means nothing until they know there's a bakery opening at six. A result is lost too when nobody has said what
+  the creator was trying to do: "we sold four" is only a number until they know the stall had to pay the rent. Having to work the aim
+  out from hints counts as not told. Quote only the confusing words, `strength`
+  always 1, `why` says what is missing. Each costs 5 points and its sentence earns nothing. A question left open on purpose is not lost.
+  If nothing is confusing write `"lost": []`: leaving it out means clarity wasn't checked. (The opening has its own list: `hook.md`.)
 - One line can count in two lists (the line that closes a loop is often a hook's snap). A loop teased again later is still one loop.
 - Judge the words only: a signature that is purely visual can't be marked from a script.
 - `strength`: **1** it's there but weak or generic, **2** it works, **3** you'd keep watching for this line alone. Be strict:

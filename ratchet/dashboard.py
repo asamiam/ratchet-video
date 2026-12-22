@@ -132,7 +132,7 @@ def feedback(v: Video, last: dict | None) -> dict:
     marks = json.loads(path.read_text())
     words = score.in_cut(v.edit, ver)[0] if of != "script" else score.paced(script.spoken(script.load(v.folder)))
     result = score.score(words, marks)
-    return {"quotes": {k: marks.get(k, []) for k in score.KINDS}, "steps": result.next_steps()[:4]}
+    return {"quotes": {k: marks.get(k, []) for k in (*score.KINDS, "lost")}, "steps": result.next_steps()[:4]}
 
 
 def shown(line: dict, imgs: list[str], out: float | None) -> dict:

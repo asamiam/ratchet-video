@@ -15,8 +15,8 @@ export const percent = x => x == null ? '–' : `${Math.round(x)}%`;
 export const capital = s => s[0].toUpperCase() + s.slice(1);
 export const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export const ASKS = { topic: 'Topic is clear', you: 'Speaks to you', turn: 'Surprise', wait: 'Open question' };     // what a hook is scored on
-/** What confusing words took off the hook. Nothing for scores from before clarity counted. */
-export const clarity = parts => { const p = parts['hook: clarity']; return p == null ? '' : `<div class="part"><span>Confusing words</span><span class="mut">${p ? 'taken off' : 'none'}</span><span class="num right">${Math.round(p)}</span></div>`; };
+/** What confusing words took off the hook or the story. Nothing for scores from before clarity counted. */
+export const clarity = (parts, of = 'hook') => { const p = parts[`${of}: clarity`]; return p == null ? '' : `<div class="part"><span>Confusing words</span><span class="mut">${p ? 'taken off' : 'none'}</span><span class="num right">${Math.round(p)}</span></div>`; };
 export const day = iso => new Date(`${iso}T12:00`).toLocaleDateString('en', { month: 'short', day: 'numeric' });
 export const addDays = (iso, n) => new Date(Date.parse(`${iso}T00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 export const total = (rows, key) => rows.reduce((t, r) => t + (r[key] || 0), 0);
