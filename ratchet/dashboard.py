@@ -299,15 +299,18 @@ def save_script(v: Video, d: dict) -> dict:
 
 
 def say(v: Video, text, about=None) -> dict:
-    """A message about the script, an answer to one suggestion, or about words picked in it (about, with only a quote). What the script says now is kept first, so a
-    rewrite can be undone."""
+    """A message about the script, an answer to one suggestion, or about words picked in it (about, with only a quote).
+    What the script says now is kept first, so a rewrite can be undone."""
     if about is not None:
         if not isinstance(about, dict) or not all(isinstance(about.get(k), str | None) for k in ("quote", "say", "better")):
             raise ValueError("that is not a suggestion")
         about = {k: about.get(k) for k in ("quote", "say", "better")}
     at = script.say(v.edit, "me", text, about)
-    which = "" if not about else f"(about these words, which they selected: {json.dumps(about['quote'], ensure_ascii=False)})\n" if about["say"] is None \
-        else f"(replying to this suggestion: {json.dumps(about, ensure_ascii=False)})\n"
+    which = ""
+    if about and about["say"] is None:
+        which = f"(about these words, which they selected: {json.dumps(about['quote'], ensure_ascii=False)})\n"
+    elif about:
+        which = f"(replying to this suggestion: {json.dumps(about, ensure_ascii=False)})\n"
     script.snapshot(v.folder)
     notes.send(said_key(v, at), f"Message about the script of {v.name} ({v.folder / 'script.md'}):\n{which}{text.strip()}", CACHE)
     return {}

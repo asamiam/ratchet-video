@@ -33,6 +33,17 @@ def test_a_version_that_is_not_in_the_spec_says_which_are(video_folder):
         pipeline.build(video_folder, "x")
 
 
+def test_an_installed_package_can_add_a_command(tmp_path, monkeypatch, capsys):
+    (tmp_path / "my_addon.py").write_text("import sys\n\ndef main():\n    print(sys.argv)\n")
+    info = tmp_path / "my_addon-1.dist-info"
+    info.mkdir()
+    (info / "METADATA").write_text("Name: my-addon\nVersion: 1\n")
+    (info / "entry_points.txt").write_text("[ratchet.commands]\nhello = my_addon:main\n")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    cli.main(["hello", "you"])
+    assert capsys.readouterr().out == "['ratchet hello', 'you']\n"
+
+
 def test_an_unknown_command_lists_the_real_ones():
     with pytest.raises(SystemExit, match="ratchet build"):
         cli.main(["bulid", "x"])

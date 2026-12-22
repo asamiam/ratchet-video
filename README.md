@@ -84,6 +84,13 @@ Your workspace is yours (keep it private); Ratchet stays generic. The **theme** 
 | `theme/commands/*.py` | your own commands: `theme/commands/hello.py` runs as `ratchet hello` |
 | `theme/THEME.md` | your voice: who you are, signature, recurring lines, CTA. Claude reads it before writing |
 
+To share commands between workspaces, put them in a package with an entry point and `pip install` it beside Ratchet:
+
+```toml
+[project.entry-points."ratchet.commands"]
+hello = "my_addon:main"                   # runs as `ratchet hello`
+```
+
 ## See what works: the dashboard
 
 ```sh

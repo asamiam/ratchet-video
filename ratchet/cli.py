@@ -13,6 +13,7 @@
   ratchet tetra                 optional: pull results.csv from your own Tetra goals
   ratchet setup [--check]       finish an install: tools, models, graphics renderer
 Every tool also runs as python -m ratchet.<module>. Your own: <theme>/commands/<name>.py runs as ratchet <name>.
+An installed package can add commands too: an entry point in the group "ratchet.commands".
 """
 from __future__ import annotations
 
@@ -20,6 +21,7 @@ import argparse
 import importlib
 import runpy
 import sys
+from importlib.metadata import entry_points
 from pathlib import Path
 
 from .paths import THEME
@@ -48,6 +50,10 @@ def main(argv: list[str] | None = None) -> None:
         sys.path.insert(0, str(own.parent))
         sys.argv = [f"ratchet {cmd}", *rest]
         runpy.run_path(str(own), run_name="__main__")
+        return
+    for added in entry_points(group="ratchet.commands", name=cmd):
+        sys.argv = [f"ratchet {cmd}", *rest]
+        added.load()()
         return
     if cmd == "init":
         from .workspace import main as init
