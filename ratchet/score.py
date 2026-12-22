@@ -21,6 +21,7 @@ A spot after the opening where a stranger can't tell what is meant costs LOST po
 from __future__ import annotations
 
 import argparse
+import collections
 import datetime
 import hashlib
 import json
@@ -43,6 +44,7 @@ KINDS = ("facts", "hooks", "stakes", "arcs", "loops", "signature")
 REACHED = (12, 12, 12, 12, 16)          # of a rung's 20 points
 LOST = 5                                # a first guess, per confusing spot
 WORDS_PER_S = 2.6                       # measured on published talking-head cuts
+JOINERS = {"so", "then", "and", "but", "now", "because", "plus", "also", "well"}
 INTRO_S, EARLY_S, LOOP_S, DEAD_S = 10, 5, 8, 15
 
 
@@ -260,6 +262,26 @@ def measure(words: list[tuple[float, str]], result: Result, edl: dict | None = N
     return {k: round(v, 1) for k, v in out.items()}
 
 
+def flow(script: str) -> list[str]:
+    """What makes it drone when read out: sentences that keep opening on the same joining word, or that are all one length.
+    Advice only, no points: nothing has shown yet that it moves views."""
+    spoken_lines = [tokens(s) for s in re.split(r"(?<=[.?!])\s+", script)]
+    spoken_lines = [s for s in spoken_lines if s]
+    # ponytail: joining words only. "I" opens many sentences in any first-person script and nobody hears it.
+    opens = collections.Counter(s[0] for s in spoken_lines if s[0] in JOINERS)
+    out = [f'{n} of {len(spoken_lines)} sentences start with "{w.capitalize()}": keep the few that carry the story, cut the word from the rest'
+           for w, n in opens.most_common() if n >= 4 and n > len(spoken_lines) / 15]
+    at = 0
+    while at < len(spoken_lines):
+        end = at + 1
+        while end < len(spoken_lines) and max(sizes := [len(s) for s in spoken_lines[at:end + 1]]) - min(sizes) <= 2:
+            end += 1
+        if end - at >= 5:
+            out.append(f'{end - at} sentences in a row are about the same length, from "{" ".join(spoken_lines[at][:6])}": make one much shorter or longer')
+        at = end
+    return out
+
+
 # -------- a local judge ------------------------------------------------------
 
 
@@ -387,6 +409,7 @@ def main() -> None:
     before = record(edit, script, result, marks.get("judge", "claude"), of=f"cut {a.cut}" if a.cut else "script",
                     hook=round(sum(hooked.values())) if hooked else None, measured=measured, parts=breakdown(result, hooked))
     print(report(result, before, words[-1][0], hooked, measured))
+    print("\nFlow:", *(flow(script) or ["nothing repeats"]), sep="\n  - ")
 
 
 if __name__ == "__main__":

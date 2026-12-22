@@ -214,6 +214,7 @@ def script_page(v: Video) -> dict:
     return {"name": v.name, "parts": [asdict(p) for p in script.parse(text)], "base": script.version(v.folder), "before": script.before(v.folder),
             "kept": bool(script.versions(v.folder)),
             "score": scored(last), "stale": bool(last) and last["script"] != score.fingerprint(script.spoken(text)), "steps": fed["steps"],
+            "flow": score.flow(script.spoken(text)),
             "marks": [{"kind": k, **m} for k, found in [*hooked.items(), *fed["quotes"].items()] for m in found],
             "suggestions": script.suggestions(v.edit), "visuals": script.visuals(v.edit), "chat": talk,
             "files": files.listing(v.folder), "cut": cut_page(v), "listening": notes.listening(CACHE),

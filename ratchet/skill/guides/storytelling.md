@@ -51,6 +51,13 @@ is there; never pick a number for the whole script.
 Judge as a stranger scrolling past. When you wrote the draft yourself, have someone else mark it (a fresh agent, or
 `ratchet score "<folder>" --judge <local model>`), and compare scores from the same judge only. A change under 5 points is noise.
 
+## Flow
+
+`ratchet score` also lists what drones when read out (no points): too many sentences opening on the same joining word, and
+runs of sentences the same length. Mix lengths, so the lines stacked down the page have a jagged edge: a long one, then three words. Cut a
+joining word when the next line follows without it, turn one into a question, or let a short line stand alone. Keep repetition that builds
+on purpose ("I rewrote it. Then I rewrote it again.").
+
 ## How to apply
 
 - Drafting: mark, score, fix what the score says blocks the next level, score again. Show the score with the draft.

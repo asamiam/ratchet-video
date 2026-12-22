@@ -207,7 +207,7 @@ async function look(mine = doc) {
   if (mine.edits.size) { await save(); return; }      // the last one didn't arrive
   const { turn } = mine, seen = await get('script', { video: mine.name });
   if (mine !== doc || typing || mine.clash || turn !== mine.turn || !mine.root.isConnected) return;
-  const rewritten = seen.base !== mine.base, seenAs = d => JSON.stringify([d.visuals, d.marks, d.suggestions, d.before, d.score, d.stale, d.steps, d.chat, d.listening, d.waiting, d.files, d.cut]), before = seenAs(mine);
+  const rewritten = seen.base !== mine.base, seenAs = d => JSON.stringify([d.visuals, d.marks, d.suggestions, d.before, d.score, d.stale, d.steps, d.flow, d.chat, d.listening, d.waiting, d.files, d.cut]), before = seenAs(mine);
   Object.assign(mine, seen);
   relocate();
   if (rewritten) put(seen.parts);
@@ -377,6 +377,7 @@ function advice() {
       : '<h2>No score yet</h2><p>Write a draft, then ask for feedback and a score. You get the hook, the story ladder, what works and what to improve.</p>'}
       <p class="bad" id="stuck" role="alert"></p>${judge ? `<button class="btn" id="judge">Score with ${esc(judge)}</button><p class="bad" id="unscored" role="alert"></p>` : ''}</div>
     ${s && doc.steps.length ? `<div class="box"><h2>What would raise the score</h2><ol>${doc.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>` : ''}
+    ${doc.flow.length ? `<div class="box"><h2>Flow</h2><ul>${doc.flow.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="mut">Read it out loud. This isn't part of the score.</p></div>` : ''}
     ${s || fixes.length ? `<div class="box"><button class="btn main" id="round" ${rounding ? 'disabled' : ''}>${rounding ? 'New score on its way' : 'Score it again'}</button>
       <p class="mut" style="margin:8px 0 0">Claude reads it like a first draft, then gives you a new score and new suggestions.</p></div>` : ''}
     ${fixes.length ? `<div class="box"><h2><i class="key fix"></i>Suggestions</h2>${fixes.map(x => card(`s${x.i}`, 'fix', x.quote, null, `<p>${esc(x.say)}</p>${x.better ? `<p class="better">${esc(x.better)}</p>` : ''}

@@ -164,6 +164,12 @@ def test_a_line_strangers_cannot_follow_costs_the_story_and_earns_nothing():
         score.score(SCRIPT, {"lost": [mark("The end")]})
 
 
+def test_flow_names_repeated_openers_and_sentences_of_one_length():
+    assert score.flow("") == [] and score.flow("I ran. I ate a whole pizza on my own afterwards. I slept. So I quit the gym for a month or so.") == []
+    droning = score.flow("So I ran. " * 5 + "The rest of that week was a much longer story than I expected.")
+    assert [d.split(" sentences")[0] for d in droning] == ["5 of 6", "5"] and '"So"' in droning[0]
+
+
 def test_script_and_cut_keep_separate_histories(tmp_path):
     r = score.score(SCRIPT, FULL)
     score.record(tmp_path, SCRIPT, r, "claude")
