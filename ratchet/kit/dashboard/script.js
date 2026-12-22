@@ -38,7 +38,7 @@ export async function script(root, name, at) {
   $('#say').onclick = () => say($('#message').value);
   $('#ask').onclick = () => say('Score this and tell me what works and what to improve.');
   $('#message').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); say(e.target.value); } };
-  visuals(doc, { changed: later, redraw: draw, advice });
+  visuals(doc, { changed: later, redraw: draw, advice, discuss });
   doc.watch = new ResizeObserver(() => { side(); icons(); });
   doc.watch.observe($('#under'));
   put(doc.parts);
@@ -107,7 +107,7 @@ function spots() {
 function draw() {
   const ids = () => doc.spots?.map(s => s.id).join(), were = ids();
   doc.spots = spots();
-  if (doc.shown && were !== ids()) advice();      // a card is out of date the moment its words change, and back if you undo
+  const aged = doc.shown && were !== ids();
   const text = doc.text = area().value, look = new Array(text.length).fill('');
   for (const s of doc.spots) look.fill(s.look, ...s.at);
   const seen = lit();
@@ -126,7 +126,8 @@ function draw() {
     return `<div ${line.trim() ? 'data-p' : ''}>${html || '\u200b'}</div>`;
   }).join('');
   side();
-  icons();
+  // a card is out of date the moment its words change, and back if you undo. Only now: it measures the text drawn above
+  if (aged) advice(); else icons();
   const all = paragraphs(), count = all.reduce((n, t) => n + words(t), 0);
   $('#total').textContent = `About ${clock(count / doc.pace)}, ${count} words`;
 }
@@ -301,6 +302,26 @@ function reply(id) {
   $(`[data-answer="${id}"] textarea`).focus();
 }
 
+/** Whether a message is about words you selected yourself: they come with nothing said about them. */
+const chosen = (m, quote) => m.about?.quote === quote && m.about.say == null;
+
+/** Talk about the selected words, in the open card: what was said about them, and a box for more (its text is kept in doc.asking). */
+function discuss() {
+  const v = doc.asking, told = doc.chat.filter(m => chosen(m, v.quote)).map(said).join('');
+  if ($('#told').innerHTML !== told) $('#told').innerHTML = told;
+  const box = $('#about'), send = $('#tell');
+  box.oninput = () => { v.draft = box.value; };
+  box.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send.click(); } };
+  send.onclick = async () => {
+    if (send.disabled) return;
+    if (!box.value.trim()) { box.focus(); return; }
+    send.disabled = true;
+    await tell($('#note .bad'), box.value, () => { v.draft = box.value = ''; }, { quote: v.quote, say: null, better: null });
+    send.disabled = false;
+    if (send.isConnected) box.focus({ preventScroll: true });
+  };
+}
+
 async function ask(button, text, suggestion) {
   button.disabled = true;
   await tell($('#stuck'), text, () => {}, suggestion);
@@ -366,6 +387,7 @@ function advice() {
   doc.asked = v => open.some(m => onScreen(m, v));
   icons();
   if (doc.note) $('#talk').innerHTML = replies('n', keyOf('n'), about('n'));
+  if (doc.asking) discuss();
   const again = caret && $$('[data-answer]').find(f => f.dataset.key === caret[0]);
   if (again) { const box = $('textarea', again); box.focus({ preventScroll: true }); box.setSelectionRange(caret[1], caret[1]); }
   if ($('#judge')) $('#judge').onclick = async () => { await flushScript(); await attempt($('#unscored'), () => start('score', { video: doc.name, script: true }, () => look())); };

@@ -176,6 +176,8 @@ def test_writing_a_script_with_claude(site, tmp_path):
     assert "I like this, but shorter." in heard and '"quote": "Mostly."' in heard
     assert site("GET", "/api/script?video=Test")[1]["chat"][-1]["about"] == page["suggestions"][0]
     assert site("POST", "/api/say", {"video": "Test", "text": "x", "about": {"quote": 5}})[0] == 400
+    site("POST", "/api/say", {"video": "Test", "text": "Move this up.", "about": {"quote": "I quit paper."}})
+    assert '(about these words, which they selected: "I quit paper.")\nMove this up.' in notes.take(tmp_path / ".ratchet")
     site("POST", "/api/dismiss", {"video": "Test", "suggestion": page["suggestions"][0]})
     assert site("GET", "/api/script?video=Test")[1]["suggestions"] == []
 

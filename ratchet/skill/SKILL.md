@@ -145,6 +145,8 @@ time overlays; `VERSIONS = {"mobile": Version(), "x": Version(drop=..., hold=...
     confuses them. One without has "Suggest a rewrite" and Reply: answer by adding a suggestion with that `quote`.
   - *a reply to a suggestion* ("I like this, but..."): the message names it. Reword that entry in `edit/script_notes.json`, keeping its
     `quote` so it changes in place on their page. Leave `script.md` and the other suggestions alone.
+  - *about words they selected* ("Ask Claude" on the page): the message names the words. Do what it asks, to those words. Your answer shows in
+    the card under them as well as in the chat, so keep it short.
   - *refresh*: when they change the words, a card stays and says it's out of date, because they may be writing from it. Never drop one
     yourself: they have Clear for that. When they press Refresh, read the words as they are now and update that entry's `quote`, `say`
     and `better`. "Refresh this mark" is about a mark in `edit/story.json` (its `why` is the `say`): mark the words as they are now, or
