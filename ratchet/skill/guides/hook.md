@@ -21,7 +21,7 @@ Then mark what would lose a stranger:
   one of what, "she said no" when nobody has said who she is, or a name nobody explained. Quote only the confusing words, `strength`
   always 1, and say in `why` what is missing. Each spot costs 15 points, and its sentence earns nothing for turn or wait.
 
-Curious is not lost. "One hour decides it" is a question on purpose: they know what they're waiting to find out.
+What is on screen counts as told: read `edit/visuals.json` if there is one. Curious is not lost. "One hour decides it" is a question on purpose: they know what they're waiting to find out.
 Lost is when they can't tell what is being talked about. Read in order, and use only what was said before those words or
 in the same sentence. If nothing is confusing, write `"lost": []`: leaving it out means clarity wasn't checked.
 

@@ -152,7 +152,7 @@ time overlays; `VERSIONS = {"mobile": Version(), "x": Version(drop=..., hold=...
     and `better`. "Refresh this mark" is about a mark in `edit/story.json` (its `why` is the `say`): mark the words as they are now, or
     take it out if they no longer do that, and run `ratchet score` again.
   - *a fresh round* ("Score it again", "Give me a fresh round of suggestions"): the only time you replace the whole list. Have a fresh agent mark
-    the script as if it were a first draft: give it the script and the guides, never the earlier marks, scores or suggestions. Score it, and write
+    the script as if it were a first draft: give it the script, `edit/visuals.json` and the guides, never the earlier marks, scores or suggestions. Score it, and write
     new suggestions to `edit/script_notes.json`. Don't bring back one they used, rewrote or passed over.
   - *what's on screen*: write `edit/visuals.json` with every draft worth scoring, and keep it in step with the words: `[{"quote": "a few words
     said while it is up, found once in the script", "kind": "animation" | "recording" | "clip", "show": "what we see and what moves on which

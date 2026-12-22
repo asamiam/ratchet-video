@@ -40,7 +40,8 @@ is there; never pick a number for the whole script.
   still cold" means nothing until they know there's a bakery opening at six. A result is lost too when nobody has said what
   the creator was trying to do: "we sold four" is only a number until they know the stall had to pay the rent. Having to work the aim
   out from hints counts as not told. Quote only the confusing words, `strength`
-  always 1, `why` says what is missing. Each costs 5 points and its sentence earns nothing. A question left open on purpose is not lost.
+  always 1, `why` says what is missing. Each costs 5 points and its sentence earns nothing. A question left open on purpose is not lost,
+  and neither is anything the viewer can see: read `edit/visuals.json` (what is on screen, by the words said over it) before you mark.
   If nothing is confusing write `"lost": []`: leaving it out means clarity wasn't checked. (The opening has its own list: `hook.md`.)
 - One line can count in two lists (the line that closes a loop is often a hook's snap). A loop teased again later is still one loop.
 - Judge the words only: a signature that is purely visual can't be marked from a script.
