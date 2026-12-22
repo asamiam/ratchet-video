@@ -1,5 +1,5 @@
 // The list of videos, and one video's Score and Results.
-import { $, $$, ASKS, attempt, bar, capital, clock, count, day, dialog, esc, link, main, percent, post, state, times, tips, total } from './lib.js';
+import { $, $$, ASKS, attempt, bar, capital, clarity, clock, count, day, dialog, esc, link, main, percent, post, state, times, tips, total } from './lib.js';
 import { start } from './jobs.js';
 import { after, cameFrom, leadsMeasure, sinceDay } from './working.js';
 
@@ -112,7 +112,7 @@ export function score(root, v, feedback) {
     <p class="mut">Story ${s.story}/100 is the five rungs added up, for the ${s.of === 'script' ? 'script' : 'finished cut'}. Marked by ${esc(s.judge)}. This is feedback on the writing, not a forecast of views.</p>
     <div class="two"><div>
       ${s.hook == null ? '' : `<div class="box"><h2>Hook ${s.hook}/100</h2>${Object.entries(ASKS).map(([k, t]) =>
-        `<div class="part"><span>${t}</span>${bar(s.parts[`hook: ${k}`] || 0, 25)}<span class="num right">${Math.round(s.parts[`hook: ${k}`] || 0)}/25</span></div>`).join('')}</div>`}
+        `<div class="part"><span>${t}</span>${bar(s.parts[`hook: ${k}`] || 0, 25)}<span class="num right">${Math.round(s.parts[`hook: ${k}`] || 0)}/25</span></div>`).join('')}${clarity(s.parts)}</div>`}
       <div class="box"><h2>Pace</h2><table>${Object.entries(s.measured).map(([k, x]) => `<tr><td>${esc(capital(k))}</td><td class="right num">${x}</td></tr>`).join('')}</table></div>
       <div class="box">${ask}</div></div>
     <div><div class="box"><h2>What would raise it</h2><ol>${feedback.steps.map(t => `<li>${esc(t)}</li>`).join('') || '<li>Nothing left to add.</li>'}</ol></div>

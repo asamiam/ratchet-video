@@ -197,9 +197,15 @@ def score(script: str | list[tuple[float, str]], marks: dict) -> Result:
 
 
 def score_hook(words: list[tuple[float, str]], marks: dict) -> dict[str, float]:
-    start = tokens(hook.opening(words))
-    check_shape(marks, tuple(hook.ASKS))
-    return hook.points(marks, lambda quote: find(start, quote) is not None)
+    start, line, n = [], [], 0                  # the opening's words, and the number of the sentence each is in
+    for word in hook.opening(words).split():
+        start += (its := tokens(word))
+        line += [n] * len(its)
+        n += word.endswith((".", "?", "!"))
+    check_shape(marks, (*hook.ASKS, "lost"))
+    if any(m["strength"] != 1 for m in marks.get("lost", [])):
+        raise SystemExit("lost: the strength is always 1, a confusing spot is never a good line")
+    return hook.points(marks, lambda quote: set(line[slice(*at)]) if (at := find(start, quote)) else set())
 
 
 def breakdown(result: Result, hooked: dict[str, float] | None) -> dict[str, float]:
@@ -294,7 +300,9 @@ def report(result: Result, before: dict | None, seconds: float, hooked: dict[str
     if hooked is not None:
         was_hook = f"  (was {before['hook']})" if before and before.get("hook") is not None else ""
         out += [f"Hook   {sum(hooked.values()):.0f}/100{was_hook}"]
-        out += [f"  {a:6s} {'#' * round(p / 2.5):10s} {p:4.0f}/25  {'' if p > 24 else hook.ASKS[a]}".rstrip() for a, p in hooked.items()]
+        out += [f"  {a:6s} {'#' * round(p / 2.5):10s} {p:4.0f}/25  {'' if p > 24 else hook.ASKS[a]}".rstrip() for a, p in hooked.items() if a in hook.ASKS]
+        if "clarity" in hooked:
+            out += [f"  clarity {hooked['clarity']:.0f}  say what they need to know first, or cut it" if hooked["clarity"] else "  clarity: nothing confusing"]
         out += [""]
     out += [f"Story  {result.total}/100  Level {result.level} of 5: {result.name}{was}", f"about {clock(seconds)} spoken", ""]
     for n, rung in enumerate(RUNGS):

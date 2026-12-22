@@ -14,3 +14,15 @@ Every mark is a `quote` copied word for word from the opening, a `strength` and 
 **1** it's there but any video could say it, **2** it works, **3** you'd stop scrolling for this line alone. Be strict:
 when unsure between two, give the lower one. Greetings, intros and "in this video" earn nothing. If the opening doesn't do
 one of the four, leave its list empty. One line can count for more than one.
+
+Then mark what would lose a stranger:
+
+- **lost**: words that need something the viewer hasn't heard yet, such as "the second one broke" before they know
+  one of what, "she said no" when nobody has said who she is, or a name nobody explained. Quote only the confusing words, `strength`
+  always 1, and say in `why` what is missing. Each spot costs 15 points, and its sentence earns nothing for turn or wait.
+
+Curious is not lost. "One hour decides it" is a question on purpose: they know what they're waiting to find out.
+Lost is when they can't tell what is being talked about. Read in order, and use only what was said before those words or
+in the same sentence. If nothing is confusing, write `"lost": []`: leaving it out means clarity wasn't checked.
+
+In `edit/story.json` these go under `"hook": {"topic": [], "you": [], "turn": [], "wait": [], "lost": []}`.

@@ -1,7 +1,7 @@
 // The Script tab: plain text to write in, who/section/time beside it, highlights under it, the score, and a chat with Claude.
 // The text is one ordinary textarea, so typing, undo, selecting and copying work as anywhere. `.under` holds the same text
 // invisibly, to paint highlights and to know how far down each paragraph is.
-import { $, $$, ASKS, attempt, bar, capital, clock, dialog, esc, get, link, post, state } from './lib.js';
+import { $, $$, ASKS, attempt, bar, capital, clarity, clock, dialog, esc, get, link, post, state } from './lib.js';
 import { shelf } from './files.js';
 import { start } from './jobs.js';
 import { area, find } from './text.js';
@@ -367,11 +367,11 @@ function advice() {
   const card = (id, look, quote, to, body, old, about) => `<div class="card ${old ? 'old' : ''}" data-card="${id}">${old ? `<div class="row aged"><p class="mut"><b>Out of date.</b> ${asked(about) ? 'You asked Claude about this.' : 'You have changed these words.'}</p>${asked(about) ? '' : icon('↻', 'Refresh', `data-again="${id}"`)}${icon('×', 'Clear', `data-clear="${id}"`)}</div>` : ''}${quote ? `<button class="quote" title="Show it in the script"><span class="${look}">${esc(quote)}</span>${to ? ` then <span class="${look}">${esc(to)}</span>` : ''}</button>` : ''}${body}</div>`;
   const here = new Set(doc.spots.map(x => x.id)), fixes = doc.suggestions.map((x, i) => ({ ...x, i, old: x.quote && !here.has(`s${i}`) }));
   const marks = doc.marks.map((x, i) => ({ ...x, i, old: !here.has(`m${i}`) })).sort((a, b) => b.strength - a.strength);
-  const kind = k => ASKS[k] ? `Hook: ${ASKS[k].toLowerCase()}` : capital(k);
+  const kind = k => k === 'lost' ? 'Hook: confusing' : ASKS[k] ? `Hook: ${ASKS[k].toLowerCase()}` : capital(k);
   const talk = m => `<div class="row">${m.old || asked(asMark(m)) ? '' : `<button class="btn" data-rewrite="m${m.i}">Suggest a rewrite</button>`}<button class="btn" data-reply="m${m.i}">Reply</button></div>${replies(`m${m.i}`, keyOf(`m${m.i}`), asMark(m))}`;
   const list = some => some.map(m => card(`m${m.i}`, m.strength > 1 ? 'good' : 'weak', m.quote, m.to, `<p class="mut"><b>${esc(kind(m.kind))}.</b> ${esc(m.why)}</p>${m.strength > 1 ? '' : talk(m)}`, m.old, asMark(m))).join('');
   const good = marks.filter(m => m.strength > 1), weak = marks.filter(m => m.strength === 1 && !doc.covered.has(m.i));
-  $('#advice').innerHTML = `<div class="box">${s ? `<h2>Hook ${s.hook ?? '–'}/100</h2>${s.hook == null ? '' : Object.entries(ASKS).map(([k, t]) => part(t, s.parts[`hook: ${k}`] || 0, 25)).join('')}
+  $('#advice').innerHTML = `<div class="box">${s ? `<h2>Hook ${s.hook ?? '–'}/100</h2>${s.hook == null ? '' : Object.entries(ASKS).map(([k, t]) => part(t, s.parts[`hook: ${k}`] || 0, 25)).join('') + clarity(s.parts)}
       <h2 style="margin-top:14px">Story ${s.story}/100, ${esc(s.level)}</h2>${s.ladder.map(r => part(`${esc(r.who)}<br><span class="mut">${esc(r.rung)}</span>`, r.points, 20, r.need)).join('')}
       <p class="mut" style="margin-top:8px">The line on each bar is what that rung needs. Marked by ${esc(s.judge)}.</p>${doc.stale ? `<p class="mut"><b>Out of date.</b> You have changed the words since.</p>` : ''}`
       : '<h2>No score yet</h2><p>Write a draft, then ask for feedback and a score. You get the hook, the story ladder, what works and what to improve.</p>'}
