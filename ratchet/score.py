@@ -277,7 +277,8 @@ def flow(script: str) -> list[str]:
         while end < len(spoken_lines) and max(sizes := [len(s) for s in spoken_lines[at:end + 1]]) - min(sizes) <= 2:
             end += 1
         if end - at >= 5:
-            out.append(f'{end - at} sentences in a row are about the same length, from "{" ".join(spoken_lines[at][:6])}": make one much shorter or longer')
+            out.append(f'{end - at} sentences in a row are about the same length, '
+                       f'from "{" ".join(spoken_lines[at][:6])}": make one much shorter or longer')
         at = end
     return out
 
@@ -357,9 +358,11 @@ def report(result: Result, before: dict | None, seconds: float, hooked: dict[str
     if hooked is not None:
         was_hook = f"  (was {before['hook']})" if before and before.get("hook") is not None else ""
         out += [f"Hook   {sum(hooked.values()):.0f}/100{was_hook}"]
-        out += [f"  {a:6s} {'#' * round(p / 2.5):10s} {p:4.0f}/25  {'' if p > 24 else hook.ASKS[a]}".rstrip() for a, p in hooked.items() if a in hook.ASKS]
+        out += [f"  {a:6s} {'#' * round(p / 2.5):10s} {p:4.0f}/25  {'' if p > 24 else hook.ASKS[a]}".rstrip()
+                for a, p in hooked.items() if a in hook.ASKS]
         if "clarity" in hooked:
-            out += [f"  clarity {hooked['clarity']:.0f}  say what they need to know first, or cut it" if hooked["clarity"] else "  clarity: nothing confusing"]
+            out += [f"  clarity {hooked['clarity']:.0f}  say what they need to know first, or cut it" if hooked["clarity"]
+                    else "  clarity: nothing confusing"]
         out += [""]
     out += [f"Story  {result.total}/100  Level {result.level} of 5: {result.name}{was}", f"about {clock(seconds)} spoken", ""]
     for n, rung in enumerate(RUNGS):

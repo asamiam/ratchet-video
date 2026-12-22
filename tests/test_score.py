@@ -136,7 +136,8 @@ def test_the_hook_only_counts_quotes_from_the_opening():
 
 def test_confusing_words_cost_the_hook_and_void_that_sentence():
     words = score.paced("I went quiet for days, and not for the reason you think. This is about posting videos every single week, okay.")
-    marks = {"topic": [mark("posting videos")], "you": [mark("every single week")], "turn": [mark("not for the reason")], "wait": [mark("the reason you think")]}
+    marks = {"topic": [mark("posting videos")], "you": [mark("every single week")],
+             "turn": [mark("not for the reason")], "wait": [mark("the reason you think")]}
     before = score.score_hook(words, marks)
     assert sum(before.values()) == 100 and "clarity" not in before          # not checked: scored as it always was
     assert score.score_hook(words, {**marks, "lost": []})["clarity"] == 0
@@ -145,7 +146,8 @@ def test_confusing_words_cost_the_hook_and_void_that_sentence():
     assert points == {"topic": 25, "you": 25, "turn": 0, "wait": 0, "clarity": -15}
     assert sum(score.score_hook(words, {"topic": [mark("posting videos", strength=1)], "lost": [quiet, week]}).values()) == 0
     result = score.score("One two.", {})
-    assert "clarity -15" in score.report(result, None, 1, points) and "nothing confusing" in score.report(result, None, 1, {"topic": 25, "clarity": 0.0})
+    assert "clarity -15" in score.report(result, None, 1, points)
+    assert "nothing confusing" in score.report(result, None, 1, {"topic": 25, "clarity": 0.0})
     with pytest.raises(SystemExit, match="always 1"):
         score.score_hook(words, {"lost": [mark("went quiet")]})
 
